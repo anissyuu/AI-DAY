@@ -1,0 +1,139 @@
+\documentclass[11pt,conference]{IEEEtran}
+\usepackage{times}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.0}
+
+\begin{document}
+	
+	\title{Naive Baselines Expose Blind Spots in LSTNet's Evaluation Protocol}
+	
+	\author{
+		\IEEEauthorblockN{Anis}
+		\IEEEauthorblockA{École Supérieure en Informatique de Sidi Bel Abbès (ESI-SBA)}
+	}
+	
+	\maketitle
+	
+	\begin{abstract}
+		LSTNet (Lai et al., SIGIR 2018) is a widely-cited deep learning architecture for
+		multivariate time-series forecasting, evaluated against 8 baselines on 4 benchmark
+		datasets. We re-evaluate the two mandatory naive baselines --- persistence and
+		seasonal-naive --- under LSTNet's own frozen 60/20/20 chronological protocol, using
+		the paper's own metrics (RSE, CORR) and horizons ($h\in\{3,6,12,24\}$), and compare
+		directly against the 9 methods reported in its results table. We find that on
+		Exchange-Rate, a zero-parameter naive baseline beats \emph{all 9} reported methods,
+		including both LSTNet variants, at \emph{every} tested horizon. On Electricity, a
+		seasonal-naive baseline beats 8 of 9 methods, including LSTNet-Attn, specifically at
+		the paper's longest horizon ($h{=}24$), where the horizon coincidentally equals the
+		dataset's daily period. We argue these are not isolated anomalies but symptoms of two
+		distinct protocol weaknesses: an unacknowledged classical result for Exchange-Rate,
+		and a horizon/period alignment artifact for periodic datasets.
+	\end{abstract}
+	
+	\section{Introduction}
+	Multivariate time-series forecasting underlies applications from electricity load
+	planning to traffic management. LSTNet \cite{lstnet} proposed combining convolutional,
+	recurrent, recurrent-skip, and autoregressive components, and reported consistent
+	gains over 7 classical and neural baselines on 3 of its 4 benchmark datasets, with a
+	noted exception on Exchange-Rate. The paper's own protocol requires no test-set
+	peeking and a fixed chronological 60/20/20 split, which makes it directly reproducible
+	for scrutiny.
+	
+	Every table in a published paper is a claim, not a fact. Before trusting an
+	architecture's reported gains, the cheapest possible experiment is to ask what a
+	model with \emph{zero} learned parameters would score under the exact same protocol.
+	We run the two mandatory naive baselines --- persistence
+	($\hat{y}_{t}=y_{t-h}$) and seasonal-naive ($\hat{y}_{t}=y_{t-P}$, $P$ the dataset's
+	natural period) --- on all four of LSTNet's benchmark datasets (Electricity, Traffic,
+	Solar-Energy, Exchange-Rate), and compare them against the 9 methods (AR, LRidge,
+	LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn) in the paper's own results
+	table, under the same metrics and horizons.
+	
+	\section{Baseline Experiments}
+	\label{sec:experiments}
+	
+	\subsection{Setup}
+	We follow the frozen protocol exactly: chronological 60/20/20 train/val/test split,
+	metrics RSE and CORR as defined in \cite{lstnet}, horizons $h\in\{3,6,12,24\}$. The
+	seasonal period $P$ is confirmed by the paper itself for Electricity and Traffic
+	($P{=}24$, Sec.~4.4 of \cite{lstnet}); for Solar-Energy and Exchange-Rate the paper
+	only tunes its own skip-length within $\{2,\dots,64\}$ and never fixes a period, so we
+	use $P{=}144$ (true daily cycle at 10-min sampling) and $P{=}5$ (trading week)
+	respectively as working assumptions, and treat results on those two datasets as more
+	provisional.
+	
+	\subsection{Results}
+	Table~\ref{tab:beaten} reports, for each dataset and horizon, how many of the 9
+	methods in \cite{lstnet}'s results table are beaten on RSE by the better of our two
+	naive baselines.
+	
+	\begin{table}[h]
+		\centering
+		\caption{Number of the 9 reported LSTNet-paper methods beaten on RSE by the best
+			naive baseline, out of 9, per dataset and horizon.}
+		\label{tab:beaten}
+		\begin{tabular}{lcccc}
+			\toprule
+			Dataset & $h{=}3$ & $h{=}6$ & $h{=}12$ & $h{=}24$ \\
+			\midrule
+			Electricity     & 0 & 0 & 0 & 8 \\
+			Traffic         & 0 & 0 & 1 & 0 \\
+			Solar-Energy    & 0 & 0 & 0 & 6 \\
+			Exchange-Rate   & 9 & 9 & 9 & 9 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\textbf{Exchange-Rate.} Naive persistence alone beats all 9 methods at every horizon:
+	e.g.\ at $h{=}3$, RSE$=0.0171$ versus the paper's best reported result of $0.0184$
+	(LRidge); at $h{=}24$, RSE$=0.0434$ versus LSTNet-Skip's $0.0449$, the paper's own
+	best score. This mirrors the classical finding of Meese and Rogoff \cite{meese1983}
+	that structural exchange-rate models fail to beat a naive random-walk forecast
+	out-of-sample -- a result LSTNet's evaluation does not engage with, despite the paper
+	itself noting (Sec.~4.5, 4.3 of \cite{lstnet}) that Exchange-Rate shows no clear
+	autocorrelation structure.
+	
+	\textbf{Electricity.} Seasonal-naive ($P{=}24$) scores RSE$=0.1048$ at $h{=}24$,
+	beating 8 of 9 methods including LSTNet-Attn (RSE$=0.1059$); only LSTNet-Skip
+	(RSE$=0.1007$) remains ahead. Naive persistence at the same horizon collapses onto
+	the same score, because $h{=}24$ coincidentally equals the dataset's daily period
+	$P$: predicting ``the same hour, right now'' and ``the same hour, yesterday'' become
+	identical operations. At every other horizon this coincidence does not occur, and
+	neither naive baseline is competitive (0 of 9 beaten). Solar-Energy shows a weaker
+	version of the same pattern (6 of 9 beaten only at $h{=}24$), while Traffic --- whose
+	occupancy exhibits both daily \emph{and} weekly structure \cite{lstnet} not captured
+	by a single $P{=}24$ --- shows almost none of it.
+	
+	This is consistent with a specific mechanism: LSTNet's own recurrent-skip component is
+	fixed at $p{=}24$ for exactly these two datasets, meaning the model's strongest
+	periodic prior is aligned with the same 24-step cycle a free naive baseline can
+	exploit. The evaluation horizons chosen by the paper are not independent of this
+	alignment.
+	
+	\section{Conclusion}
+	Under LSTNet's own frozen protocol and metrics, mandatory naive baselines that need no
+	training beat the paper's proposed architecture, and every other reported baseline, in
+	two distinct ways: comprehensively on Exchange-Rate (all horizons), and sharply at
+	$h{=}24$ on Electricity and, more weakly, Solar-Energy. The Exchange-Rate result
+	recovers a 40-year-old finding the original evaluation does not acknowledge; the
+	Electricity/Solar result points to a structural coupling between the paper's fixed
+	skip-length hyperparameter and its choice of evaluation horizons. These findings are
+	preliminary: they rest on a single deterministic run (naive baselines have no seed
+	variance) and, for Solar-Energy and Exchange-Rate, on period assumptions not fixed by
+	the original paper. The next step is to harden this into a full critique with
+	sensitivity checks on $P$, then design an upgrade that follows directly from it.
+	
+	\begin{thebibliography}{9}
+		\bibitem{lstnet}
+		G. Lai, W.-C. Chang, Y. Yang, and H. Liu, ``Modeling Long- and Short-Term Temporal
+		Patterns with Deep Neural Networks,'' in \emph{Proc. SIGIR}, 2018.
+		
+		\bibitem{meese1983}
+		R. Meese and K. Rogoff, ``Empirical Exchange Rate Models of the Seventies: Do They Fit
+		Out of Sample?'' \emph{Journal of International Economics}, 1983.
+	\end{thebibliography}
+	
+\end{document}

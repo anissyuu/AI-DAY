@@ -1,0 +1,55 @@
+
+# Python environments
+env/
+venv/
+.venv/
+ENV/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.so
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE settings
+.vscode/
+.idea/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# Packaged archives (contents already extracted in the repo)
+*.zip
+
+# LaTeX build artifacts
+*.aux
+*.out
+*.synctex.gz
+*.toc
+
+# Training logs
+catboost_info/
+
+# Editor lock files
+.~lock.*
+
+# Model artifacts (review before committing)
+# *.pkl
+# *.joblib
+# *.pt
+# *.pth

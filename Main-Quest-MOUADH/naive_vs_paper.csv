@@ -1,0 +1,33 @@
+dataset,horizon,baseline,baseline_RSE,baseline_CORR,n_methods_beaten_on_RSE,methods_beaten_on_RSE,n_methods_beaten_on_CORR,methods_beaten_on_CORR,beats_LSTNet_Skip_RSE,beats_LSTNet_Attn_RSE
+Electricity,3,naive_persistence,0.447959975944364,0.5937300592741271,0,,0,,False,False
+Electricity,3,seasonal_naive,0.1048016837442462,0.8666776488272226,6,"LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU",2,"TRMF, RNN-GRU",False,False
+Electricity,6,naive_persistence,0.7263225141702969,0.1157752833104211,0,,0,,False,False
+Electricity,6,seasonal_naive,0.1048016837442462,0.8666776488272226,6,"LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU",6,"AR, LRidge, TRMF, GP, VARMLP, RNN-GRU",False,False
+Electricity,12,naive_persistence,0.993119352004062,-0.2973683213319663,0,,0,,False,False
+Electricity,12,seasonal_naive,0.1048016837442462,0.8666776488272226,7,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU",6,"AR, LRidge, TRMF, GP, VARMLP, RNN-GRU",False,False
+Electricity,24,naive_persistence,0.1048016837442462,0.8666776488272226,8,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Attn",3,"AR, TRMF, RNN-GRU",False,True
+Electricity,24,seasonal_naive,0.1048016837442462,0.8666776488272226,8,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Attn",3,"AR, TRMF, RNN-GRU",False,True
+Traffic,3,naive_persistence,1.0421563805411913,0.4031635898092488,0,,0,,False,False
+Traffic,3,seasonal_naive,0.6834283163094305,0.7425240340004446,0,,1,TRMF,False,False
+Traffic,6,naive_persistence,1.3406244293605385,-0.0379601142556106,0,,0,,False,False
+Traffic,6,seasonal_naive,0.6834283163094305,0.7425240340004446,0,,2,"LSVR, GP",False,False
+Traffic,12,naive_persistence,1.5128380257679963,-0.3770569694424584,0,,0,,False,False
+Traffic,12,seasonal_naive,0.6834283163094305,0.7425240340004446,1,LSVR,1,LSVR,False,False
+Traffic,24,naive_persistence,0.6834283163094305,0.7425240340004446,0,,1,TRMF,False,False
+Traffic,24,seasonal_naive,0.6834283163094305,0.7425240340004446,0,,1,TRMF,False,False
+Solar-Energy,3,naive_persistence,0.2735668527871276,0.9630210877967031,0,,0,,False,False
+Solar-Energy,3,seasonal_naive,0.6112510983039823,0.8029866047358385,0,,0,,False,False
+Solar-Energy,6,naive_persistence,0.446549275395289,0.897800499625999,0,,0,,False,False
+Solar-Energy,6,seasonal_naive,0.6112510983039823,0.8029866047358385,0,,0,,False,False
+Solar-Energy,12,naive_persistence,0.7397133249784233,0.7134054726345916,0,,0,,False,False
+Solar-Energy,12,seasonal_naive,0.6112510983039823,0.8029866047358385,0,,0,,False,False
+Solar-Energy,24,naive_persistence,1.1869558665857134,0.2493220368208414,0,,0,,False,False
+Solar-Energy,24,seasonal_naive,0.6112510983039823,0.8029866047358385,6,"AR, LRidge, LSVR, TRMF, GP, VARMLP",6,"AR, LRidge, LSVR, TRMF, GP, VARMLP",False,False
+Exchange-Rate,3,naive_persistence,0.0171217375276935,0.9760777723972812,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",6,"AR, TRMF, GP, VARMLP, LSTNet-Skip, LSTNet-Attn",True,True
+Exchange-Rate,3,seasonal_naive,0.0218724946342725,0.9706046904142038,6,"AR, TRMF, GP, VARMLP, LSTNet-Skip, LSTNet-Attn",3,"TRMF, GP, VARMLP",True,True
+Exchange-Rate,6,naive_persistence,0.0238290076012268,0.9679021060340972,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",6,"AR, TRMF, GP, VARMLP, LSTNet-Skip, LSTNet-Attn",True,True
+Exchange-Rate,6,seasonal_naive,0.0218724946342725,0.9706046904142038,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",7,"AR, LSVR, TRMF, GP, VARMLP, LSTNet-Skip, LSTNet-Attn",True,True
+Exchange-Rate,12,naive_persistence,0.0329394056245325,0.9526271754943226,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",6,"AR, TRMF, GP, VARMLP, LSTNet-Skip, LSTNet-Attn",True,True
+Exchange-Rate,12,seasonal_naive,0.0218724946342725,0.9706046904142038,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",True,True
+Exchange-Rate,24,naive_persistence,0.0433598887366135,0.9331340075395028,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",5,"LRidge, TRMF, GP, VARMLP, RNN-GRU",True,True
+Exchange-Rate,24,seasonal_naive,0.0218724946342725,0.9706046904142038,9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",9,"AR, LRidge, LSVR, TRMF, GP, VARMLP, RNN-GRU, LSTNet-Skip, LSTNet-Attn",True,True

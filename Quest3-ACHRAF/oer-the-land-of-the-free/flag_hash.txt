@@ -1,0 +1,2 @@
+sha256(flag text inside braces) = 8de5a9968f39a20a87414b0cb05ec42c4f7faa138ae31a18df61372afd44b9a6
+format: AiQCommunity{...}

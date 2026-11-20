@@ -1,0 +1,60 @@
+\documentclass{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\title{Anomaly Detection for Satellite Telemetry}
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\section*{Challenge}
+	Keeping track of satellite telemetry data is hard. Engineers have to look through huge amounts of readings to find anything unusual, which takes a lot of time and can easily go wrong. Older datasets like NASA SMAP and MSL had issues like wrong labels, too many artificial anomalies, and unrealistic data. There was no public dataset with real satellite data and correct labels that could be used to train and test anomaly detection models. This project correct that gap using data from a real satellite mission.
+	
+	\section*{Purpose}
+	The OPS-SAT satellite was a small CubeSat built and operated by the European Space Agency ESA. It was launched in December 2019 and its mission ended in May 2024. During its lifetime it produced large amounts of telemetry data from onboard sensors. Some of this data showed unusual patterns that pointed to real problems like sensor faults, power issues, or software errors. The goal here is to train machine learning models that can automatically tell the difference between normal and anomalous telemetry segments. This kind of tool help satellite operators spot problems early without having to manually review everything.
+	
+	\section*{Solving Method}
+	The approach follows the benchmark procedure from the original paper by Ruszczak et al. (2024). First, raw telemetry time series were broken into 2,123 short segments across 9 channels. Then 18 features were extracted from each segment to describe its statistical behaviour, peak patterns, and temporal properties. The dataset was split into 1,594 training segments and 529 test segments, with roughly 80\% normal and 20\% anomalous in each. Four different models were trained and compared: AdaBoost, a fully connected neural network (FCNN), XGBoost-based outlier detection (XGBOD), and Isolation Forest (IForest). Each model was trained on the training set and then used to predict anomalies in the test set:
+	
+	\paragraph{Data preparation.} We started from dataset.csv which already contains the extracted features for each segment. Each row represents one telemetry segment with its anomaly label and a flag indicating whether it belongs to the training or test set.
+	
+	\paragraph{Feature selection.} We used the 18 features provided in the dataset. These cover basic statistics like mean, variance, standard deviation, kurtosis, and skewness. They also include peak counts from the raw signal, from smoothed versions (10-point and 20-point windows), and from the first and second derivatives. Temporal features like segment length, duration, and squared gaps between readings are included as well, along with derived ratios like variance divided by duration and variance divided by length. We dropped the segment ID and channel name columns since they are identifiers, not meaningful features for the models.
+	
+	\paragraph{Scaling.} For the neural network (FCNN), we applied standard scaling to all features so that each one has zero mean and unit variance. This matters because the features have very different ranges, for example some variances are around 1e-10 while durations are in the hundreds.
+	
+	\paragraph{Model training.} We trained four models:
+	\begin{itemize}
+		\item AdaBoost with 100 estimators and a learning rate of 1.0
+		\item FCNN with three hidden layers (128, 64, 32 neurons), ReLU activation, and early stopping
+		\item XGBOD with 100 estimators, max depth of 6, and learning rate of 0.1
+		\item IForest with 200 estimators and contamination set to 0.2 to match the known anomaly ratio
+	\end{itemize}
+	
+	\paragraph{Evaluation.} We checked training accuracy and classification reports for each model. We then generated prediction files for the test set in the format expected by Kaggle competitions, with the segment number as the index and a binary anomaly column.
+	
+	\section*{Results}
+	The fully connected neural network and XGBoost performed best on the training data, which matches the findings in the original paper. Isolation Forest, being unsupervised, did not use labels during training and naturally had lower accuracy, but still flagged a reasonable number of segments as anomalous:
+	
+	\begin{table}[h]
+		\centering
+		\begin{tabular}{lcc}
+			\toprule
+			\textbf{Model} & \textbf{Train Accuracy} & \textbf{Predicted Anomalies (of 529)} \\
+			\midrule
+			XGBOD & 99.9\% & 103 \\
+			FCNN & 96.6\% & 108 \\
+			AdaBoost & 95.4\% & 99 \\
+			IForest & 71.6\% & 104 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	XGBOD and FCNN are the strongest performers. In the original paper, FCNN achieved the best overall results across all metrics (AUCPR 0.979, accuracy 0.977, F1 0.946), while XGBOD came second (AUCPR 0.975, accuracy 0.966). Our training results are broadly consistent with these findings. IForest flagged a similar number of anomalies despite having no access to labels, which shows it captures some underlying structure in the data, though with less precision.
+	
+	\section*{References}
+	Ruszczak, B., Kotowski, K., Evans, D., and Nalepa, J. (2024). The OPS-SAT benchmark for detecting anomalies in satellite telemetry. arXiv:2407.04730.
+	
+\end{document}
